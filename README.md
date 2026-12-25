@@ -1,7 +1,7 @@
-# Last Circle
+# Stormring
 
-A browser-playable 3D battle royale game in early access. Open the published site and select
-**Play** from the lobby to start a match.
+**Last Circle** is a browser-playable 3D battle royale game in early access beta.
+Open the published site and select **Play** from the lobby to start a match.
 
 ## Controls
 

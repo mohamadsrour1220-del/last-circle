@@ -264,11 +264,8 @@ squad();
 #cross{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}#hud{right:12px;bottom:12px;width:min(420px,94vw)}#play3d #hud div{position:static}
 #bars i{display:block;height:18px;background:#0008;margin:4px 0;position:relative}#bars b{display:block;height:100%}#bars span{position:absolute;left:6px;top:0;line-height:18px;font:700 16px sans-serif;font-style:normal}
 #inv{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}#play3d #inv div{height:66px;background:#13233acc;border:2px solid #fff8;font-size:14px;text-align:center;overflow:hidden}#play3d #inv div.on{border-color:#ffd23f;background:#2457c5}
-#tutorial{position:fixed!important;inset:0;display:grid;place-items:center;z-index:30;background:#09152dcc;padding:24px}
-#tutorial-card{position:static!important;width:min(620px,92vw);padding:26px;background:#eff8ff;color:#13233a;border:4px solid #fff;border-radius:16px!important;text-align:center;box-shadow:0 18px 60px #0009;text-shadow:none}
-#tutorial-card h2{font-size:44px;margin-bottom:10px}#tutorial-card p{font-size:22px;line-height:1.35;margin:8px 0}
-#tutorial-card button{position:static!important;margin-top:14px;background:#ffc62b;color:#13233a;border:0;border-radius:8px!important;font-size:28px}
-#loading-screen{position:fixed!important;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(circle at 50% 35%,#2f67aa 0,#172653 52%,#08101f 100%);color:#fff;text-shadow:0 2px 10px #000}
+#loading-screen{position:fixed!important;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(circle at 50% 35%,#2f67aa 0,#172653 52%,#08101f 100%);color:#fff;text-shadow:0 2px 10px #000;opacity:1;transition:opacity 1.2s ease}
+#loading-screen.loading-exit{opacity:0;pointer-events:none}
 #loading-card{position:static!important;width:min(650px,92vw);text-align:center}
 #loading-card>img{width:112px;height:112px;filter:drop-shadow(0 10px 18px #001)}
 #loading-card h2{font-size:clamp(42px,8vw,72px);line-height:.9;margin:12px 0 8px;font-style:italic}
@@ -297,14 +294,8 @@ squad();
 <script>
 function startGame(){
 const T=THREE,root=document.createElement('div');root.id='play3d';
-root.innerHTML='<div id="tutorial"><div id="tutorial-card"><img src="logo.svg" width="84" height="84" alt=""><h2>Stormring: Last Circle</h2><p>Ride the battle bus, press <b>Space</b> to jump, and reach the island.</p><p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> fire · <b>E</b> interact · <b>R</b> reload</p><button id="start-match">Start Match</button></div></div><div id="touch-controls"><div id="touch-pad"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="s">▼</button></div><div id="touch-actions"><button data-k=" ">Jump</button><button data-k="e">Use</button><button data-k="fire">Fire</button></div></div><div id="info"></div><div id="corner"><canvas id="mini" width="180" height="180"></canvas><p id="kills">💀 0</p><p id="left">👤 15</p></div><div id="xp"></div><div id="ask"></div><div id="hit"></div><div id="cross"></div><div id="hud"><div id="bars"></div><div id="inv"></div></div><button data-k="x" style="top:12px;left:12px">Leave</button>';
+root.innerHTML='<div id="touch-controls"><div id="touch-pad"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="s">▼</button></div><div id="touch-actions"><button data-k=" ">Jump</button><button data-k="e">Use</button><button data-k="fire">Fire</button></div></div><div id="info"></div><div id="corner"><canvas id="mini" width="180" height="180"></canvas><p id="kills">💀 0</p><p id="left">👤 15</p></div><div id="xp"></div><div id="ask"></div><div id="hit"></div><div id="cross"></div><div id="hud"><div id="bars"></div><div id="inv"></div></div><button data-k="x" style="top:12px;left:12px">Leave</button>';
 document.body.appendChild(root);
-let tutorial=true;
-root.querySelector('#start-match').addEventListener('click',()=>{
- tutorial=false;
- const card=root.querySelector('#tutorial');
- if(card)card.remove();
-});
 const R=new T.WebGLRenderer({antialias:true});root.prepend(R.domElement);
 const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.1,900);S.background=new T.Color(0x8fd0ff);
 S.add(new T.HemisphereLight(0xcfe8ff,0x55663a,.75));const sun=new T.DirectionalLight(0xffe2b0,1.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,far:150});S.add(sun,sun.target);
@@ -444,7 +435,7 @@ yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*2.2*dt;
 const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d?1:0)-(keys.a?1:0),sp=mode==='over'?0:mode==='walk'?(keys.c?4:aim?5:keys.shift?13:9):18,fx=Math.sin(yaw),fz=Math.cos(yaw),n=Math.hypot(fw,side)||1,ease=Math.min(1,dt*16);
 vx+=((fx*fw-fz*side)/n*sp-vx)*ease;vz+=((fz*fw+fx*side)/n*sp-vz)*ease;const dx=vx*dt,dz=vz*dt,moving=mode==='walk'&&(fw||side);
 stride=moving?stride+dt*13:0;legs.forEach(([o,z],i)=>{const w=moving?Math.sin(stride+(o.position.x>0?Math.PI:0))*.55:0;o.rotation.x=w;o.position.z=z-Math.sin(w)*.3});
-if(!tutorial)t+=dt*12;bus.position.copy(start).addScaledVector(dir,t);bus.rotation.y=Math.atan2(dir.x,dir.z);bus.visible=t<230;drop(dt,now);
+t+=dt*12;bus.position.copy(start).addScaledVector(dir,t);bus.rotation.y=Math.atan2(dir.x,dir.z);bus.visible=t<230;drop(dt,now);
 if(mode==='bus'){if(t>165)jump()}
 else{if(mode==='fall'){pos.x=Math.max(-72,Math.min(72,pos.x+dx));pos.z=Math.max(-72,Math.min(72,pos.z+dz));pos.y-=(pos.y>22?(keys.w?24:keys.s?9:15):6)*dt;
 houses.forEach(h=>{if(pos.y<7&&Math.abs(pos.x-h.x)<h.w/2+.6&&Math.abs(pos.z-h.z)<h.d/2+.6){pos.z=h.z+h.d/2+2}});
@@ -477,7 +468,7 @@ document.getElementById('play').onclick=()=>{
  }
  const loader=document.createElement('div');
  loader.id='loading-screen';
- loader.innerHTML='<div id="loading-card"><img src="logo.svg" alt=""><h2>STORMRING</h2><h3>LAST CIRCLE</h3><p id="loading-warning"><b>Just released — Early Access.</b><br>Stormring is still in active development. It may have bugs, missing features, and temporary balance issues. Many updates are coming.</p><div id="loading-bar"><span id="loading-fill"></span></div><div id="loading-status">Loading game engine...</div></div>';
+ loader.innerHTML='<div id="loading-card"><img src="logo.svg" alt=""><h2>STORMRING</h2><h3>LAST CIRCLE</h3><p id="loading-warning"><b>Just released — Early Access.</b><br>Stormring is still in active development. It may have bugs, missing features, and temporary balance issues. Many updates are coming.</p><p><b>Controls:</b> WASD move · Mouse look · Click fire · E interact · Space jump · R reload</p><div id="loading-bar"><span id="loading-fill"></span></div><div id="loading-status">Loading game engine...</div></div>';
  document.body.appendChild(loader);
  const fill=loader.querySelector('#loading-fill'),status=loader.querySelector('#loading-status');
  const setLoad=(percent,text)=>{
@@ -496,13 +487,23 @@ document.getElementById('play').onclick=()=>{
   const finish=()=>{
    setLoad(84,'Building the island...');
    setTimeout(()=>setLoad(100,'Starting match...'),700);
-   setTimeout(()=>{loader.remove();startGame()},3600);
+   setTimeout(()=>{
+    startGame();
+    requestAnimationFrame(()=>loader.classList.add('loading-exit'));
+    loader.addEventListener('transitionend',()=>loader.remove(),{once:true});
+    setTimeout(()=>loader.remove(),1600);
+   },3600);
   };
   logo.onload=finish;
   logo.onerror=()=>{
    setLoad(84,'Starting with limited assets...');
    setTimeout(()=>setLoad(100,'Starting match...'),700);
-   setTimeout(()=>{loader.remove();startGame()},3600);
+   setTimeout(()=>{
+    startGame();
+    requestAnimationFrame(()=>loader.classList.add('loading-exit'));
+    loader.addEventListener('transitionend',()=>loader.remove(),{once:true});
+    setTimeout(()=>loader.remove(),1600);
+   },3600);
   };
   logo.src='logo.svg?v=2';
  },1800);

@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Stormring: Last Circle | Early Access</title>
 <meta name="description" content="Stormring: Last Circle is a browser-playable 3D battle royale game in early access.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="icon" href="logo.svg?v=2" type="image/svg+xml">
 <style>
 :root{--bg:#a9d4e8;--panel:#f4fbff;--ink:#13233a;--storm:#6b3fd1;--go:#ffc62b;--suit:#e8553d;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17203d;--panel:#222d52;--ink:#eef3ff;--storm:#9a6bff;color-scheme:dark}}
@@ -97,7 +100,7 @@ body{overflow:hidden;background:#000}
 </main>
 </div>
 <script>const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('game').style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};addEventListener('resize',fit);fit();</script>
-<script src="three.min.js"></script>
+<script src="three.min.js?v=2"></script>
 <script>
 try{
 const T=THREE,cv=document.getElementById('scene'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -482,28 +485,27 @@ document.getElementById('play').onclick=()=>{
   status.textContent=text;
  };
  setLoad(12,'Loading game engine...');
- requestAnimationFrame(()=>{
-  setLoad(38,'Checking graphics support...');
-  let canvas=null;
-  try{canvas=document.createElement('canvas');canvas.getContext('webgl')||canvas.getContext('experimental-webgl')}catch(e){}
-  setLoad(62,'Loading Stormring assets...');
+ setTimeout(()=>setLoad(38,'Checking graphics support...'),500);
+ setTimeout(()=>{
+  let supported=false;
+  try{const canvas=document.createElement('canvas');supported=!!(canvas.getContext('webgl')||canvas.getContext('experimental-webgl'))}catch(e){}
+  setLoad(62,supported?'Graphics ready — loading Stormring assets...':'WebGL unavailable — attempting compatibility mode...');
+ },1100);
+ setTimeout(()=>{
   const logo=new Image();
-  logo.onload=()=>{
+  const finish=()=>{
    setLoad(84,'Building the island...');
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    setLoad(100,'Starting match...');
-    setTimeout(()=>{loader.remove();startGame()},350);
-   }));
+   setTimeout(()=>setLoad(100,'Starting match...'),700);
+   setTimeout(()=>{loader.remove();startGame()},3600);
   };
+  logo.onload=finish;
   logo.onerror=()=>{
    setLoad(84,'Starting with limited assets...');
-   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    setLoad(100,'Starting match...');
-    setTimeout(()=>{loader.remove();startGame()},350);
-   }));
+   setTimeout(()=>setLoad(100,'Starting match...'),700);
+   setTimeout(()=>{loader.remove();startGame()},3600);
   };
-  logo.src='logo.svg';
- });
+  logo.src='logo.svg?v=2';
+ },1800);
 };
 </script>
 </body></html>

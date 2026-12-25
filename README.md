@@ -1,6 +1,6 @@
 # Last Circle
 
-A browser-playable 3D battle royale game. Open the published site and select
+A browser-playable 3D battle royale game in early access. Open the published site and select
 **Play** from the lobby to start a match.
 
 ## Controls

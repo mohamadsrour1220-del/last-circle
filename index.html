@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Last Circle</title>
+<title>Last Circle | Early Access</title>
 <meta name="claude:search" content="A playable battle royale game called Last Circle with a lobby, locker, item shop and battle pass. Jump from a flying bus onto a small 3D island, loot chests in buildings and towers, and fight computer bots in third person. Cartoon-style shooter similar in genre to Fortnite.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -40,6 +40,7 @@ nav button,#panel{border-radius:8px;box-shadow:0 5px 0 #0005}
 main{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:12px}
 header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;background:#0b1d4acc;padding:10px 14px;border-radius:10px;color:#fff}
 h1{font-size:36px;margin:0;font-style:italic}
+.early-access{display:inline-block;vertical-align:middle;margin-left:10px;padding:4px 8px;background:#ffc62b;color:#13233a;font:800 14px/1 'Barlow Condensed','Arial Narrow',sans-serif;font-style:normal;letter-spacing:.08em;text-shadow:none}
 header nav{display:flex;flex-wrap:wrap;gap:6px}header nav button,#locker,#settings{background:#2457c5;color:#fff;box-shadow:none}
 header nav button:hover{transform:translateY(-2px);background:#ffe45c;color:#13233a}
 .level{font-weight:700}progress{display:block;width:140px;accent-color:#ffc62b}
@@ -82,7 +83,7 @@ body{overflow:hidden;background:#000}
 </style></head><body>
 <div id="game"><canvas id="scene" aria-label="3D view of your squad on the island."></canvas>
 <main>
-<header><h1>Last Circle</h1>
+<header><h1>Last Circle <span class="early-access">EARLY ACCESS</span></h1>
 <nav><button id="lobby">Lobby</button><button id="locker">Locker</button><button id="pass">Battle Pass</button><button id="shop">Shop</button><button id="quests">Quests</button><button id="settings">Settings</button></nav>
 <div class="level"><div id="stats" aria-live="polite"></div><progress id="bar" value="0" max="100" aria-label="Level progress"></progress><button id="kill">Test kill</button> <button id="win">Test win</button></div></header>
 <section class="stage"><div class="squad" id="squad"></div><div id="panel" aria-live="polite"></div></section>

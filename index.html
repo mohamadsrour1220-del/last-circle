@@ -265,6 +265,16 @@ squad();
 #tutorial-card{position:static!important;width:min(620px,92vw);padding:26px;background:#eff8ff;color:#13233a;border:4px solid #fff;border-radius:16px!important;text-align:center;box-shadow:0 18px 60px #0009;text-shadow:none}
 #tutorial-card h2{font-size:44px;margin-bottom:10px}#tutorial-card p{font-size:22px;line-height:1.35;margin:8px 0}
 #tutorial-card button{position:static!important;margin-top:14px;background:#ffc62b;color:#13233a;border:0;border-radius:8px!important;font-size:28px}
+#loading-screen{position:fixed!important;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;padding:24px;background:radial-gradient(circle at 50% 35%,#2f67aa 0,#172653 52%,#08101f 100%);color:#fff;text-shadow:0 2px 10px #000}
+#loading-card{position:static!important;width:min(650px,92vw);text-align:center}
+#loading-card>img{width:112px;height:112px;filter:drop-shadow(0 10px 18px #001)}
+#loading-card h2{font-size:clamp(42px,8vw,72px);line-height:.9;margin:12px 0 8px;font-style:italic}
+#loading-card h3{font-size:22px;color:#ffe45c;letter-spacing:.08em}
+#loading-card p{max-width:560px;margin:14px auto;font-size:20px;line-height:1.35}
+#loading-bar{position:static!important;height:18px;margin:18px auto 8px;width:min(520px,100%);overflow:hidden;border:3px solid #fff;border-radius:8px!important;background:#08101f!important}
+#loading-bar span{position:absolute!important;inset:0 auto 0 0;width:0;height:100%;background:linear-gradient(90deg,#46b9ff,#735cff,#ff55a9);transition:width .35s ease}
+#loading-status{position:static!important;min-height:24px;font-size:18px;color:#dceaff}
+#loading-warning{padding:12px 16px;border:2px solid #ffcc52;border-radius:8px!important;background:#1b264b!important;font-size:17px!important}
 #touch-controls{display:none}
 @media(pointer:coarse),(max-width:700px){
 #touch-controls{display:block!important;position:fixed!important;inset:auto 0 18px 0;height:150px;pointer-events:none;z-index:25}
@@ -455,6 +465,45 @@ think(now,dt);tick(now);hud();
 const w=root.clientWidth,h=root.clientHeight;if(R.domElement.width!==w||R.domElement.height!==h){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 sun.position.set(at.x+20,at.y+45,at.z+25);sun.target.position.copy(at);map();R.render(S,C);requestAnimationFrame(step)}
 yaw=Math.atan2(dir.x,dir.z);requestAnimationFrame(step)}
-document.getElementById('play').onclick=()=>{close();if(typeof THREE==='undefined'){panel.innerHTML='<div><strong>Unable to load Stormring</strong><p>Please refresh and check your internet connection.</p></div>';open='error';return}startGame()};
+document.getElementById('play').onclick=()=>{
+ close();
+ if(typeof THREE==='undefined'){
+  panel.innerHTML='<div><strong>Unable to load Stormring</strong><p>Please refresh and check your internet connection.</p></div>';
+  open='error';
+  return;
+ }
+ const loader=document.createElement('div');
+ loader.id='loading-screen';
+ loader.innerHTML='<div id="loading-card"><img src="logo.svg" alt=""><h2>STORMRING</h2><h3>LAST CIRCLE</h3><p id="loading-warning"><b>Just released — Early Access.</b><br>Stormring is still in active development. It may have bugs, missing features, and temporary balance issues. Many updates are coming.</p><div id="loading-bar"><span id="loading-fill"></span></div><div id="loading-status">Loading game engine...</div></div>';
+ document.body.appendChild(loader);
+ const fill=loader.querySelector('#loading-fill'),status=loader.querySelector('#loading-status');
+ const setLoad=(percent,text)=>{
+  fill.style.width=percent+'%';
+  status.textContent=text;
+ };
+ setLoad(12,'Loading game engine...');
+ requestAnimationFrame(()=>{
+  setLoad(38,'Checking graphics support...');
+  let canvas=null;
+  try{canvas=document.createElement('canvas');canvas.getContext('webgl')||canvas.getContext('experimental-webgl')}catch(e){}
+  setLoad(62,'Loading Stormring assets...');
+  const logo=new Image();
+  logo.onload=()=>{
+   setLoad(84,'Building the island...');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    setLoad(100,'Starting match...');
+    setTimeout(()=>{loader.remove();startGame()},350);
+   }));
+  };
+  logo.onerror=()=>{
+   setLoad(84,'Starting with limited assets...');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    setLoad(100,'Starting match...');
+    setTimeout(()=>{loader.remove();startGame()},350);
+   }));
+  };
+  logo.src='logo.svg';
+ });
+};
 </script>
 </body></html>

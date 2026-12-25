@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Stormring</title>
+  <defs>
+    <linearGradient id="ring" x1="70" y1="90" x2="440" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#55efff"/>
+      <stop offset=".52" stop-color="#528cff"/>
+      <stop offset="1" stop-color="#c24dff"/>
+    </linearGradient>
+    <linearGradient id="bolt" x1="205" y1="129" x2="326" y2="384" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff47a"/>
+      <stop offset="1" stop-color="#ff9e26"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <circle cx="256" cy="256" r="235" fill="#101b40"/>
+  <circle cx="256" cy="256" r="207" fill="none" stroke="#263665" stroke-width="10"/>
+  <circle cx="256" cy="256" r="207" fill="none" stroke="url(#ring)" stroke-width="28" stroke-linecap="round" stroke-dasharray="1010 290" transform="rotate(-35 256 256)" filter="url(#glow)"/>
+  <path d="M111 178c31-76 115-125 203-111M397 334c-31 76-115 125-203 111" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="9" opacity=".7"/>
+  <path d="m281 92-113 190h76l-16 138 116-210h-78z" fill="url(#bolt)" stroke="#fff6c8" stroke-linejoin="round" stroke-width="8"/>
+</svg>

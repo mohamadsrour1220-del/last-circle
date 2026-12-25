@@ -12,4 +12,4 @@ Open the published site and select **Play** from the lobby to start a match.
 - **1–5**: select an item; **Tab**: pickaxe; **R**: reload
 - **Shift**: sprint; **C**: crouch
 
-The page uses Three.js and Barlow Condensed from public CDNs.
+Three.js is included locally, so the game no longer needs the Three.js CDN at runtime.

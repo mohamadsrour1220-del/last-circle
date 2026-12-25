@@ -4,7 +4,6 @@
 <title>Stormring: Last Circle | Early Access</title>
 <meta name="description" content="Stormring: Last Circle is a browser-playable 3D battle royale game in early access.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#a9d4e8;--panel:#f4fbff;--ink:#13233a;--storm:#6b3fd1;--go:#ffc62b;--suit:#e8553d;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17203d;--panel:#222d52;--ink:#eef3ff;--storm:#9a6bff;color-scheme:dark}}
@@ -46,6 +45,7 @@ h1{font-size:36px;margin:0;font-style:italic}
 .brand-text{white-space:nowrap}
 .early-access{display:inline-block;vertical-align:middle;margin-left:10px;padding:4px 8px;background:#ffc62b;color:#13233a;font:800 14px/1 'Barlow Condensed','Arial Narrow',sans-serif;font-style:normal;letter-spacing:.08em;text-shadow:none}
 .subtitle{font-size:.48em;font-style:normal;opacity:.9;text-shadow:none}
+@media(max-width:900px){header{align-items:flex-start}.brand-mark{width:42px;height:42px}.brand-text{font-size:26px}.early-access{display:none}.level{width:100%}}
 header nav{display:flex;flex-wrap:wrap;gap:6px}header nav button,#locker,#settings{background:#2457c5;color:#fff;box-shadow:none}
 header nav button:hover{transform:translateY(-2px);background:#ffe45c;color:#13233a}
 .level{font-weight:700}progress{display:block;width:140px;accent-color:#ffc62b}
@@ -90,14 +90,14 @@ body{overflow:hidden;background:#000}
 <main>
 <header><h1 class="brand"><img class="brand-mark" src="logo.svg" alt=""><span class="brand-text">Stormring <span class="subtitle">LAST CIRCLE</span></span><span class="early-access">EARLY ACCESS</span></h1>
 <nav><button id="lobby">Lobby</button><button id="locker">Locker</button><button id="pass">Battle Pass</button><button id="shop">Shop</button><button id="quests">Quests</button><button id="settings">Settings</button></nav>
-<div class="level"><div id="stats" aria-live="polite"></div><progress id="bar" value="0" max="100" aria-label="Level progress"></progress><button id="kill">Test kill</button> <button id="win">Test win</button></div></header>
+<div class="level"><div id="stats" aria-live="polite"></div><progress id="bar" value="0" max="100" aria-label="Level progress"></progress></div></header>
 <section class="stage"><div class="squad" id="squad"></div><div id="panel" aria-live="polite"></div></section>
 <footer><div id="modepic"></div><div class="row" id="modes"><button aria-pressed="true" data-n="1">Solo</button><button aria-pressed="false" data-n="2">Duo</button><button aria-pressed="false" data-n="4">Squad</button></div>
 <button id="play">Play</button></footer>
 </main>
 </div>
 <script>const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('game').style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};addEventListener('resize',fit);fit();</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 try{
 const T=THREE,cv=document.getElementById('scene'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
@@ -210,8 +210,6 @@ $('modepic').innerHTML=`<svg viewBox="0 0 240 120" role="img" aria-label="${name
 function close(){clearInterval(timer);panel.innerHTML='';open=''}
 function show(name,html){const was=open;close();if(was===name)return;open=name;panel.innerHTML=html}
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;close();size=+b.dataset.n;[...$('modes').children].forEach(x=>x.setAttribute('aria-pressed',x===b));squad()};
-$('play').onclick=()=>{close();open='play';let n=1;panel.innerHTML='<div id="c"></div><button id="x">Cancel</button>';$('x').onclick=close;
-const tick=()=>{n=Math.min(100,n+Math.ceil(Math.random()*7));$('c').textContent=n<100?'Finding players: '+n+' / 100':'Match ready! The game itself is the next thing to build.';if(n===100)clearInterval(timer)};tick();timer=setInterval(tick,250)};
 const free=[['Red','#e8553d'],['Green','#2f9e6e'],['Blue','#2b7fd4']],items=[['Neon Pink','#ff3fa4',500],['Shadow Black','#2a2f3a',1000],['Royal Purple','#7b3fe4',1500],['Gold','#d99a00',2500],['Astronaut','astro',0],['Night Ninja','ninja',800],['Robo Unit','robot',1200],['Dino Rex','dino',1500],['Dragon King','king',2000]];
 let me={xp:0,bucks:0,own:[],suit:'#e8553d'};
 try{me=Object.assign(me,JSON.parse(localStorage.getItem('lc')))}catch(e){}
@@ -220,7 +218,6 @@ function update(){$('stats').innerHTML='Level '+level()+', '+me.xp%100+' / 100 X
 function autoClaim(){me.claimed=me.claimed||[];me.queue=me.queue||[];tiers.forEach(([l,n,r],i)=>{if(level()>=l&&!me.claimed.includes(i)){me.claimed.push(i);me.queue.push(i);if(typeof r==='number')me.bucks+=r}})}
 function reveal(){if(!me.queue||!me.queue.length)return;close();open='reward';const [l,n,r]=tiers[me.queue[0]];panel.innerHTML=`<div class="shop reward"><h2>Level ${l} reward</h2>${typeof r==='number'?'<b class="coin"><i class="cb"></i> '+r+'</b>':look(r)}<h3>${n}</h3><button data-next="1">Claim</button><button data-all="1">Claim All</button><p>${me.queue.length-1} more after this</p></div>`}
 function gain(xp){const was=level();me.xp+=xp;me.bucks+=(level()-was)*500;autoClaim();update();if(open==='shop')panel.innerHTML=shop();else if(open==='pass')panel.innerHTML=bp();else reveal()}
-$('kill').onclick=()=>gain(50);$('win').onclick=()=>gain(500);
 const row=h=>'<div class="row" style="justify-content:center">'+h+'</div>';
 const flat=c=>c==='tomato'?`<svg viewBox="0 0 100 170" aria-hidden="true"><path fill="#2e9e3a" d="M30 52h40l4 52H26zM28 55L12 100l10 4 14-34zM72 55l16 45-10 4-14-34zM29 104h19l-3 52H30zM52 104h19l-1 52H55z"/><path fill="#1d2430" d="M27 100h46v7H27zM28 154h19v12H26zM53 154h19l2 12H53z"/><g fill="#1f6fe0"><circle cx="17" cy="104" r="8"/><circle cx="83" cy="104" r="8"/></g><g fill="#fff"><circle cx="50" cy="64" r="3"/><circle cx="50" cy="76" r="3"/><circle cx="50" cy="88" r="3"/></g><ellipse cx="50" cy="30" rx="26" ry="23" fill="#e0301e"/><path fill="#1f7a2d" d="M50 2l5 8 10-1-8 7H43l-8-7 10 1z"/><g fill="#fff"><circle cx="41" cy="27" r="6"/><circle cx="59" cy="27" r="6"/></g><g fill="#3a2012"><circle cx="41" cy="27" r="2.5"/><circle cx="59" cy="27" r="2.5"/><path d="M50 37q-9-6-16 5 9 3 16-2 7 5 16 2-7-11-16-5z"/></g></svg>`:c==='astro'?`<svg viewBox="0 0 100 170" aria-hidden="true"><path fill="#0c0c10" d="M28 50h44l3 56H25zM28 54L11 101l11 5 14-36zM72 54l17 47-11 5-14-36zM27 104h21l-3 62H27zM52 104h21v62H55z"/><circle cx="50" cy="31" r="23" fill="#0c0c10"/><circle cx="50" cy="32" r="14" fill="#24314f" stroke="#ff7a00" stroke-width="3"/><path fill="none" stroke="#ff7a00" stroke-width="3" d="M35 55v48M65 55v48M29 60L17 100M71 60l12 40M37 108v52M63 108v52M27 154h19M54 154h19"/></svg>`:`<svg viewBox="0 0 100 170" aria-hidden="true"><path fill="${c}" d="M30 52h40l4 52H26zM28 55L12 100l10 4 14-34zM72 55l16 45-10 4-14-34zM29 104h19l-3 52H30zM52 104h19l-1 52H55z"/><path fill="#1d2430" d="M38 58h24v30H38zM27 100h46v9H27zM28 154h19v12H26zM53 154h19l2 12H53z"/><circle cx="50" cy="32" r="17" fill="#c98d62"/><path fill="#44533a" d="M30 32Q29 7 50 7T70 32z"/><path fill="#35d6ff" d="M36 27h28v8H36z"/></svg>`;
 const look=c=>(window.snap&&window.snap(c))||flat(c);
@@ -264,12 +261,37 @@ squad();
 #cross{left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}#hud{right:12px;bottom:12px;width:min(420px,94vw)}#play3d #hud div{position:static}
 #bars i{display:block;height:18px;background:#0008;margin:4px 0;position:relative}#bars b{display:block;height:100%}#bars span{position:absolute;left:6px;top:0;line-height:18px;font:700 16px sans-serif;font-style:normal}
 #inv{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}#play3d #inv div{height:66px;background:#13233acc;border:2px solid #fff8;font-size:14px;text-align:center;overflow:hidden}#play3d #inv div.on{border-color:#ffd23f;background:#2457c5}
+#tutorial{position:fixed!important;inset:0;display:grid;place-items:center;z-index:30;background:#09152dcc;padding:24px}
+#tutorial-card{position:static!important;width:min(620px,92vw);padding:26px;background:#eff8ff;color:#13233a;border:4px solid #fff;border-radius:16px!important;text-align:center;box-shadow:0 18px 60px #0009;text-shadow:none}
+#tutorial-card h2{font-size:44px;margin-bottom:10px}#tutorial-card p{font-size:22px;line-height:1.35;margin:8px 0}
+#tutorial-card button{position:static!important;margin-top:14px;background:#ffc62b;color:#13233a;border:0;border-radius:8px!important;font-size:28px}
+#touch-controls{display:none}
+@media(pointer:coarse),(max-width:700px){
+#touch-controls{display:block!important;position:fixed!important;inset:auto 0 18px 0;height:150px;pointer-events:none;z-index:25}
+#touch-controls button{position:static!important;width:62px;height:62px;margin:4px;border-radius:50%!important;padding:0;font-size:24px;pointer-events:auto}
+#touch-pad{position:absolute!important;left:18px;bottom:0;width:150px;height:150px}
+#touch-actions{position:absolute!important;right:18px;bottom:8px;width:150px;height:150px}
+#touch-actions button:first-child{position:absolute!important;right:68px;bottom:38px!important}
+#touch-actions button:nth-child(2){position:absolute!important;right:0;bottom:84px!important}
+#touch-actions button:nth-child(3){position:absolute!important;right:0;bottom:0!important}
+#touch-pad button:nth-child(1){position:absolute!important;left:44px;top:0}
+#touch-pad button:nth-child(2){position:absolute!important;left:0;bottom:0}
+#touch-pad button:nth-child(3){position:absolute!important;right:0;bottom:0}
+#touch-pad button:nth-child(4){position:absolute!important;left:44px;bottom:0}
+#info{right:12px}#corner{display:none}
+}
 </style>
 <script>
 function startGame(){
 const T=THREE,root=document.createElement('div');root.id='play3d';
-root.innerHTML='<div id="info"></div><div id="corner"><canvas id="mini" width="180" height="180"></canvas><p id="kills">💀 0</p><p id="left">👤 15</p></div><div id="xp"></div><div id="ask"></div><div id="hit"></div><div id="cross"></div><div id="hud"><div id="bars"></div><div id="inv"></div></div><button data-k="x" style="top:12px;left:12px">Leave</button>';
+root.innerHTML='<div id="tutorial"><div id="tutorial-card"><img src="logo.svg" width="84" height="84" alt=""><h2>Stormring: Last Circle</h2><p>Ride the battle bus, press <b>Space</b> to jump, and reach the island.</p><p><b>WASD</b> move · <b>Mouse</b> aim · <b>Click</b> fire · <b>E</b> interact · <b>R</b> reload</p><button id="start-match">Start Match</button></div></div><div id="touch-controls"><div id="touch-pad"><button data-k="w">▲</button><button data-k="a">◀</button><button data-k="d">▶</button><button data-k="s">▼</button></div><div id="touch-actions"><button data-k=" ">Jump</button><button data-k="e">Use</button><button data-k="fire">Fire</button></div></div><div id="info"></div><div id="corner"><canvas id="mini" width="180" height="180"></canvas><p id="kills">💀 0</p><p id="left">👤 15</p></div><div id="xp"></div><div id="ask"></div><div id="hit"></div><div id="cross"></div><div id="hud"><div id="bars"></div><div id="inv"></div></div><button data-k="x" style="top:12px;left:12px">Leave</button>';
 document.body.appendChild(root);
+let tutorial=true;
+root.querySelector('#start-match').addEventListener('click',()=>{
+ tutorial=false;
+ const card=root.querySelector('#tutorial');
+ if(card)card.remove();
+});
 const R=new T.WebGLRenderer({antialias:true});root.prepend(R.domElement);
 const S=new T.Scene(),C=new T.PerspectiveCamera(60,1,.1,900);S.background=new T.Color(0x8fd0ff);
 S.add(new T.HemisphereLight(0xcfe8ff,0x55663a,.75));const sun=new T.DirectionalLight(0xffe2b0,1.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,far:150});S.add(sun,sun.target);
@@ -331,12 +353,12 @@ if(o.kind==='door'){if(o.open&&Math.abs(pos.x-o.x)<1.4&&Math.abs(pos.z-o.z)<.8)r
 else if(o.kind==='chest'){things.splice(things.indexOf(o),1);shield=Math.min(100,shield+50);o.lid.position.z-=.55;o.lid.rotation.x=-1.2;const g=guns[Math.random()*guns.length|0].slice(),m=gunMesh(g[1]);m.position.set(o.x+1.5,.6,o.z+.8);S.add(m);things.push({kind:'gun',x:o.x+1.5,z:o.z+.8,g,m})}
 else{things.splice(things.indexOf(o),1);S.remove(o.m);let i=inv.indexOf(null);if(i<0){i=Math.max(0,sel);const old=inv[i],m=gunMesh(old[1]);m.position.set(pos.x,.6,pos.z);S.add(m);things.push({kind:'gun',x:pos.x,z:pos.z,g:old,m})}inv[i]=o.g;equip(i)}}
 function jump(){if(mode==='walk'&&!pos.y)vy=6.5;if(mode==='bus'){mode='fall';P.visible=true;pos.copy(bus.position);pos.y-=3}}
-function down(k){if(k==='x')return end();if(!keys[k]){if(k==='e')act();if(k==='q'&&mode==='fall')rollAt=performance.now();if(k==='r')reload(performance.now());if(k==='tab')equip(-1);if(k>='1'&&k<='5'&&k.length===1)equip(k-1);if(k===' ')jump()}keys[k]=true}
+function down(k){if(k==='x')return end();if(k==='fire'){fire=true;return}if(k==='aim'){aim=true;return}if(!keys[k]){if(k==='e')act();if(k==='q'&&mode==='fall')rollAt=performance.now();if(k==='r')reload(performance.now());if(k==='tab')equip(-1);if(k>='1'&&k<='5'&&k.length===1)equip(k-1);if(k===' ')jump()}keys[k]=true}
 const kd=e=>{const k=e.key.toLowerCase();if([' ','tab','arrowleft','arrowright','arrowup','arrowdown'].includes(k))e.preventDefault();down(k)},ku=e=>keys[e.key.toLowerCase()]=false;
 const blur=()=>{for(const k in keys)keys[k]=false;aim=fire=false};addEventListener('blur',blur);addEventListener('keydown',kd);addEventListener('keyup',ku);document.activeElement.blur();
 let drag=null,pitch=.14,vx=0,vz=0,stride=0;const legs=P.children.filter(o=>o.position&&Math.abs(Math.abs(o.position.x)-.17)<.01&&o.position.y<1).map(o=>[o,o.position.z]);
 const mm=e=>{const z=C.fov/60;yaw-=(e.movementX||0)*.0028*z;pitch=Math.max(-.25,Math.min(1.1,pitch+(e.movementY||0)*.0025*z))};const look3=e=>{if(e.pointerType!=='touch')mm(e)};addEventListener('pointermove',look3);
-root.onpointerdown=e=>{const k=e.target.dataset.k;if(k!==undefined){e.target.setPointerCapture(e.pointerId);e.target.onpointerup=e.target.onpointercancel=()=>keys[k]=false;down(k);return}drag=e.clientX;if(e.pointerType==='mouse'){try{const p=R.domElement.requestPointerLock();if(p)p.catch(()=>{})}catch(err){}}};
+root.onpointerdown=e=>{const k=e.target.dataset.k;if(k!==undefined){e.target.setPointerCapture(e.pointerId);e.target.onpointerup=e.target.onpointercancel=()=>{keys[k]=false;if(k==='fire')fire=false;if(k==='aim')aim=false};down(k);return}drag=e.clientX;if(e.pointerType==='mouse'){try{const p=R.domElement.requestPointerLock();if(p)p.catch(()=>{})}catch(err){}}};
 root.onpointermove=e=>{if(e.pointerType==='touch'&&drag!==null){yaw-=(e.clientX-drag)*.006;drag=e.clientX}};root.onpointerup=()=>drag=null;
 function end(){run=false;removeEventListener('blur',blur);removeEventListener('mousedown',md);removeEventListener('mouseup',mu);removeEventListener('pointermove',look3);if(document.pointerLockElement)document.exitPointerLock();removeEventListener('keydown',kd);removeEventListener('keyup',ku);R.dispose();R.forceContextLoss();root.remove()}
 const blocked=(x,z)=>walls.some(b=>Math.abs(x-b.x)<b.w+.4&&Math.abs(z-b.z)<b.d+.4);
@@ -409,7 +431,7 @@ yaw+=((keys.arrowleft?1:0)-(keys.arrowright?1:0))*2.2*dt;
 const fw=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d?1:0)-(keys.a?1:0),sp=mode==='over'?0:mode==='walk'?(keys.c?4:aim?5:keys.shift?13:9):18,fx=Math.sin(yaw),fz=Math.cos(yaw),n=Math.hypot(fw,side)||1,ease=Math.min(1,dt*16);
 vx+=((fx*fw-fz*side)/n*sp-vx)*ease;vz+=((fz*fw+fx*side)/n*sp-vz)*ease;const dx=vx*dt,dz=vz*dt,moving=mode==='walk'&&(fw||side);
 stride=moving?stride+dt*13:0;legs.forEach(([o,z],i)=>{const w=moving?Math.sin(stride+(o.position.x>0?Math.PI:0))*.55:0;o.rotation.x=w;o.position.z=z-Math.sin(w)*.3});
-t+=dt*12;bus.position.copy(start).addScaledVector(dir,t);bus.rotation.y=Math.atan2(dir.x,dir.z);bus.visible=t<230;drop(dt,now);
+if(!tutorial)t+=dt*12;bus.position.copy(start).addScaledVector(dir,t);bus.rotation.y=Math.atan2(dir.x,dir.z);bus.visible=t<230;drop(dt,now);
 if(mode==='bus'){if(t>165)jump()}
 else{if(mode==='fall'){pos.x=Math.max(-72,Math.min(72,pos.x+dx));pos.z=Math.max(-72,Math.min(72,pos.z+dz));pos.y-=(pos.y>22?(keys.w?24:keys.s?9:15):6)*dt;
 houses.forEach(h=>{if(pos.y<7&&Math.abs(pos.x-h.x)<h.w/2+.6&&Math.abs(pos.z-h.z)<h.d/2+.6){pos.z=h.z+h.d/2+2}});
@@ -433,6 +455,6 @@ think(now,dt);tick(now);hud();
 const w=root.clientWidth,h=root.clientHeight;if(R.domElement.width!==w||R.domElement.height!==h){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 sun.position.set(at.x+20,at.y+45,at.z+25);sun.target.position.copy(at);map();R.render(S,C);requestAnimationFrame(step)}
 yaw=Math.atan2(dir.x,dir.z);requestAnimationFrame(step)}
-document.getElementById('play').onclick=()=>{close();startGame()};
+document.getElementById('play').onclick=()=>{close();if(typeof THREE==='undefined'){panel.innerHTML='<div><strong>Unable to load Stormring</strong><p>Please refresh and check your internet connection.</p></div>';open='error';return}startGame()};
 </script>
 </body></html>
